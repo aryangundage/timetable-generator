@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Automatic College Timetable Generator</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>🎓 Automatic Timetable Generator</h1>
+        <p>
+            Enter the requirements. The system will automatically
+            decide the day, time and room.
+        </p>
+    </header>
+
+
+    <!-- COLLEGE REQUIREMENTS -->
+
+    <section class="card">
+
+        <h2>🏫 College Requirements</h2>
+
+        <div class="settings">
+
+            <div>
+                <label>Working Days</label>
+
+                <select id="days">
+                    <option value="5">Monday - Friday</option>
+                    <option value="6" selected>
+                        Monday - Saturday
+                    </option>
+                </select>
+            </div>
+
+            <div>
+                <label>Periods Per Day</label>
+
+                <select id="periods">
+                    <option value="6">6</option>
+                    <option value="7" selected>7</option>
+                    <option value="8">8</option>
+                </select>
+            </div>
+
+            <div>
+                <label>College Starts</label>
+
+                <input
+                    type="time"
+                    id="startTime"
+                    value="09:00">
+            </div>
+
+            <div>
+                <label>Period Duration</label>
+
+                <select id="duration">
+                    <option value="45">45 Minutes</option>
+                    <option value="50">50 Minutes</option>
+                    <option value="60" selected>
+                        60 Minutes
+                    </option>
+                </select>
+            </div>
+
+            <div>
+                <label>Lunch After Period</label>
+
+                <select id="lunch">
+                    <option value="3">3rd Period</option>
+                    <option value="4" selected>
+                        4th Period
+                    </option>
+                    <option value="5">5th Period</option>
+                </select>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ROOMS -->
+
+    <section class="card">
+
+        <h2>🏢 Available Rooms</h2>
+
+        <p class="hint">
+            Enter all classrooms and laboratories available in the college.
+        </p>
+
+        <div class="room-input">
+
+            <input
+                type="text"
+                id="roomName"
+                placeholder="Example: Room 101">
+
+            <select id="roomType">
+
+                <option value="theory">
+                    Theory Room
+                </option>
+
+                <option value="lab">
+                    Laboratory
+                </option>
+
+            </select>
+
+            <button onclick="addRoom()">
+                Add Room
+            </button>
+
+        </div>
+
+        <div id="roomList"></div>
+
+    </section>
+
+
+    <!-- SUBJECT REQUIREMENTS -->
+
+    <section class="card">
+
+        <h2>📚 Teaching Requirements</h2>
+
+        <p class="hint">
+            You only provide what needs to be taught.
+            You do NOT select the day, time or period.
+        </p>
+
+
+        <div class="requirement-form">
+
+            <input
+                type="text"
+                id="className"
+                placeholder="Class e.g. TYIT-A">
+
+
+            <input
+                type="text"
+                id="subject"
+                placeholder="Subject e.g. Java">
+
+
+            <input
+                type="text"
+                id="faculty"
+                placeholder="Faculty e.g. Prof. Rahul">
+
+
+            <input
+                type="number"
+                id="sessions"
+                min="1"
+                placeholder="Sessions / Week">
+
+
+            <select id="subjectType">
+
+                <option value="theory">
+                    Theory
+                </option>
+
+                <option value="lab">
+                    Lab (2 periods)
+                </option>
+
+            </select>
+
+
+            <button onclick="addRequirement()">
+                Add
+            </button>
+
+        </div>
+
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>Class</th>
+                        <th>Subject</th>
+                        <th>Faculty</th>
+                        <th>Sessions / Week</th>
+                        <th>Type</th>
+                        <th>Remove</th>
+                    </tr>
+
+                </thead>
+
+                <tbody id="requirementsTable"></tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- GENERATE -->
+
+    <div class="generate-section">
+
+        <button
+            class="generate-btn"
+            onclick="generateTimetable()">
+
+            ⚡ GENERATE AUTOMATIC TIMETABLE
+
+        </button>
+
+        <button
+            class="reset-btn"
+            onclick="resetAll()">
+
+            Reset
+
+        </button>
+
+    </div>
+
+
+    <div id="message"></div>
+
+
+    <!-- RESULT -->
+
+    <section
+        class="card result"
+        id="result">
+
+        <div class="result-top">
+
+            <div>
+                <h2>📅 Automatically Generated Timetable</h2>
+
+                <p id="resultText"></p>
+            </div>
+
+            <button
+                class="pdf-btn"
+                onclick="savePDF()">
+
+                🖨 Print / Save PDF
+
+            </button>
+
+        </div>
+
+
+        <div id="timetable"></div>
+
+    </section>
+
+</div>
+
+
+
+
+
+<!-- AI Chatbot -->
+<div class="chatbot">
+
+    <button id="chatbotButton" onclick="toggleChatbot()">💬</button>
+
+    <div id="chatbotBox" class="chatbot-box">
+
+        <div class="chatbot-header">
+            🤖 Timetable AI Assistant
+            <span onclick="toggleChatbot()">✕</span>
+        </div>
+
+        <div id="chatMessages" class="chat-messages">
+            <div class="bot-message">
+                Hello! 👋 I am your Timetable AI Assistant.
+                <br><br>
+                I can help you with timetable generation, faculty, rooms, labs and scheduling.
+            </div>
+        </div>
+
+        <div class="chat-input-area">
+            <input
+                type="text"
+                id="chatInput"
+                placeholder="Ask something..."
+                onkeydown="if(event.key==='Enter') sendMessage()"
+            >
+
+            <button onclick="sendMessage()">➤</button>
+        </div>
+
+    </div>
+
+</div>
+<script src="script.js"></script>
+    <script src="chatbot.js"></script>
+
+
+</body>
+</html>
